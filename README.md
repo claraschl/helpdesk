@@ -7,7 +7,8 @@ Sistema de chamados de suporte com duas áreas separadas, feito em **Java + Spri
 
 As mensagens do chat ficam **salvas no banco**, dentro de cada chamado.
 
-> 📸 *Adicione aqui os prints: página do usuário, chat e painel do suporte.*
+> <img width="690" height="424" alt="image" src="https://github.com/user-attachments/assets/fa01fbf8-5b39-4468-9275-d08040fa9e08" />
+
 
 ## Funcionalidades
 

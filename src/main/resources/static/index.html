@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helpdesk · Central de ajuda</title>
+<link rel="stylesheet" href="/css/estilo.css">
+<style>
+  .hero {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    padding: 38px 0 84px;
+  }
+  .hero h1 { margin: 0; font-size: 1.9rem; letter-spacing: -.02em; }
+  .hero p { margin: 8px 0 0; opacity: .88; max-width: 560px; }
+  .pull-up { margin-top: -56px; padding-bottom: 56px; }
+
+  .grid-inicio { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 20px; }
+
+  .meus-lista { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .meus-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; text-align: left; font: inherit; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; cursor: pointer;
+  }
+  .meus-item:hover { border-color: var(--brand); }
+  .meus-item b { font-weight: 600; font-size: .92rem; }
+  .meus-item span { color: var(--muted); font-size: .8rem; }
+
+  /* Painel de sucesso */
+  .sucesso { text-align: center; padding: 6px 0 2px; }
+  .sucesso .icone {
+    width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 12px;
+    background: #dcfce7; color: var(--ok); display: grid; place-items: center; font-size: 1.6rem;
+  }
+  .sucesso h2 { margin-bottom: 6px; }
+  .codigo-box {
+    margin: 18px auto 6px; padding: 14px 18px; max-width: 320px;
+    background: var(--brand-soft); border: 1px dashed var(--brand); border-radius: 12px;
+  }
+  .codigo-box small { display: block; color: var(--muted); font-size: .76rem; margin-bottom: 2px; }
+  .codigo-box strong { font-size: 1.7rem; letter-spacing: .12em; }
+  .sucesso .acoes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .alerta {
+    margin: 14px auto 0; max-width: 420px; font-size: .86rem; color: var(--muted);
+  }
+
+  /* Tela do chamado */
+  .voltar { margin: 0 0 16px; }
+  .detalhe-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; align-items: start; }
+  .cab { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .cab h2 { font-size: 1.25rem; margin-top: 2px; word-break: break-word; }
+  .cab .badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .info { margin: 16px 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: .9rem; }
+  .info dt { color: var(--muted); }
+  .info dd { margin: 0; font-weight: 500; }
+  .desc-titulo { font-size: .8rem; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
+  .desc { margin: 0; white-space: pre-wrap; word-break: break-word; }
+
+  @media (max-width: 860px) {
+    .grid-inicio, .detalhe-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container">
+    <a class="brand" href="/">
+      <span class="brand-logo">?</span>
+      <span>Helpdesk <small>· Central de ajuda</small></span>
+    </a>
+    <div class="topbar-right"><a href="/suporte" class="muted">Área do suporte</a></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>Como podemos ajudar?</h1>
+    <p>Abra um chamado e acompanhe o atendimento. Você conversa direto com a equipe de suporte, sem precisar criar conta.</p>
+  </div>
+</section>
+
+<main class="container pull-up">
+
+  <!-- ===== Início: abrir e acompanhar ===== -->
+  <div id="view-inicio" class="grid-inicio">
+
+    <section class="card" id="card-abrir">
+      <div id="painel-form">
+        <h2>Abrir um chamado</h2>
+        <p class="sub">Descreva o problema com o máximo de detalhes. Quanto mais claro, mais rápido resolvemos.</p>
+
+        <form id="form-abrir" novalidate>
+          <div class="row">
+            <div class="field">
+              <label for="nome">Seu nome</label>
+              <input id="nome" maxlength="100" autocomplete="name" placeholder="Maria da Silva">
+            </div>
+            <div class="field">
+              <label for="email">Seu e-mail</label>
+              <input id="email" type="email" maxlength="150" autocomplete="email" placeholder="voce@empresa.com">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="titulo">Assunto</label>
+              <input id="titulo" maxlength="120" placeholder="Ex.: Impressora não funciona">
+            </div>
+            <div class="field">
+              <label for="prioridade">Urgência</label>
+              <select id="prioridade">
+                <option value="BAIXA">Baixa</option>
+                <option value="MEDIA" selected>Média</option>
+                <option value="ALTA">Alta</option>
+                <option value="CRITICA">Crítica</option>
+              </select>
+            </div>
+          </div>
+          <p class="muted" style="margin:8px 0 0;font-size:.78rem">Urgência: <b>baixa</b> posso esperar · <b>média</b> atrapalha meu trabalho · <b>alta</b> não consigo trabalhar · <b>crítica</b> afeta toda a equipe</p>
+          <div class="field">
+            <label for="descricao">Descrição</label>
+            <textarea id="descricao" maxlength="2000" placeholder="O que aconteceu? Desde quando? Apareceu alguma mensagem de erro?"></textarea>
+          </div>
+          <div class="erro-form" id="erro-abrir" role="alert"></div>
+          <button class="btn btn-primary btn-block" type="submit" id="btn-abrir" style="margin-top:6px">Abrir chamado</button>
+        </form>
+      </div>
+
+      <div id="painel-sucesso" class="sucesso" hidden>
+        <div class="icone">✓</div>
+        <h2>Chamado aberto!</h2>
+        <p class="muted" style="margin:0">Seu número de protocolo é <b id="ok-id"></b></p>
+        <div class="codigo-box">
+          <small>Seu código de acesso</small>
+          <strong class="mono" id="ok-codigo"></strong>
+        </div>
+        <p class="alerta"><b>Guarde este código.</b> Ele aparece só agora e, junto com o protocolo, é a única forma de acompanhar o chamado e conversar com o suporte.</p>
+        <div class="acoes">
+          <button class="btn btn-ghost" id="btn-copiar" type="button">Copiar código</button>
+          <button class="btn btn-primary" id="btn-acompanhar" type="button">Acompanhar agora</button>
+        </div>
+        <p style="margin-top:14px"><button class="btn btn-ghost btn-sm" id="btn-novo" type="button">Abrir outro chamado</button></p>
+      </div>
+    </section>
+
+    <div class="stack">
+      <section class="card">
+        <h2>Acompanhar um chamado</h2>
+        <p class="sub">Informe o protocolo e o código de acesso que você recebeu ao abrir o chamado.</p>
+        <form id="form-acompanhar" novalidate>
+          <div class="row">
+            <div class="field">
+              <label for="busca-id">Protocolo</label>
+              <input id="busca-id" inputmode="numeric" placeholder="Ex.: 12">
+            </div>
+            <div class="field">
+              <label for="busca-codigo">Código de acesso</label>
+              <input id="busca-codigo" class="mono" autocapitalize="characters" autocomplete="off" maxlength="12" placeholder="ABCD-1234">
+            </div>
+          </div>
+          <div class="erro-form" id="erro-buscar" role="alert"></div>
+          <button class="btn btn-primary btn-block" type="submit" style="margin-top:6px">Ver meu chamado</button>
+        </form>
+      </section>
+
+      <section class="card" id="card-meus" hidden>
+        <h2>Meus chamados neste navegador</h2>
+        <p class="sub" style="margin:0">Salvos aqui para você voltar com um clique.</p>
+        <ul class="meus-lista" id="meus-lista"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== Tela do chamado ===== -->
+  <div id="view-chamado" hidden>
+    <button class="btn btn-ghost btn-sm voltar" id="btn-voltar" type="button">← Voltar</button>
+
+    <div class="detalhe-grid">
+      <article class="card">
+        <div class="cab">
+          <div>
+            <span class="muted mono" id="c-protocolo"></span>
+            <h2 id="c-titulo"></h2>
+          </div>
+          <div class="badges" id="c-badges"></div>
+        </div>
+        <dl class="info">
+          <dt>Aberto em</dt><dd id="c-criado"></dd>
+          <dt>Atendimento</dt><dd id="c-atendente"></dd>
+          <dt>Atualizado em</dt><dd id="c-atualizado"></dd>
+        </dl>
+        <p class="desc-titulo">O que você relatou</p>
+        <p class="desc" id="c-desc"></p>
+      </article>
+
+      <article class="card">
+        <h2>Conversa com o suporte</h2>
+        <p class="sub">As mensagens ficam salvas neste chamado.</p>
+        <div class="chat" id="chat" aria-live="polite"></div>
+
+        <form class="chat-form" id="form-msg">
+          <textarea id="msg-texto" maxlength="2000" rows="1" placeholder="Escreva sua mensagem…"></textarea>
+          <button class="btn btn-primary" type="submit" id="btn-enviar">Enviar</button>
+        </form>
+        <div class="chat-aviso" id="aviso-fechado" hidden>Este chamado foi fechado. Se precisar de ajuda novamente, abra um novo chamado.</div>
+      </article>
+    </div>
+  </div>
+</main>
+
+<div id="toast" role="status"></div>
+
+<script src="/js/comum.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const CHAVE_MEUS = 'helpdesk.meusChamados';
+
+  let atual = null;            // { id, codigo } do chamado aberto na tela
+  let ultimoChat = '';         // assinatura do chat já desenhado
+  let temporizador = null;
+  let ultimoCriado = null;     // { id, codigo } recém-criado
+
+  // ---------- "Meus chamados" (guardado só neste navegador) ----------
+  function lerMeus() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_MEUS)) || []; } catch { return []; }
+  }
+  function guardarMeu(item) {
+    try {
+      const lista = lerMeus().filter((x) => x.id !== item.id);
+      lista.unshift(item);
+      localStorage.setItem(CHAVE_MEUS, JSON.stringify(lista.slice(0, 8)));
+    } catch { /* navegador sem armazenamento: tudo bem */ }
+  }
+  function desenharMeus() {
+    const lista = lerMeus();
+    $('card-meus').hidden = lista.length === 0;
+    const ul = $('meus-lista');
+    ul.textContent = '';
+    for (const item of lista) {
+      ul.append(el('li', {},
+        el('button', { class: 'meus-item', type: 'button', onclick: () => abrirChamado(item.id, item.codigo) },
+          el('b', { text: `#${item.id} · ${item.titulo}` }),
+          el('span', { text: 'Abrir' }))));
+    }
+  }
+
+  // ---------- Abrir chamado ----------
+  $('form-abrir').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('erro-abrir').textContent = '';
+    const corpo = {
+      nome: $('nome').value.trim(),
+      email: $('email').value.trim(),
+      titulo: $('titulo').value.trim(),
+      descricao: $('descricao').value.trim(),
+      prioridade: $('prioridade').value
+    };
+    if (!corpo.nome || !corpo.email || !corpo.titulo || !corpo.descricao) {
+      $('erro-abrir').textContent = 'Preencha todos os campos.';
+      return;
+    }
+    $('btn-abrir').disabled = true;
+    try {
+      const r = await api('/api/chamados', { method: 'POST', body: corpo });
+      ultimoCriado = { id: r.id, codigo: r.codigoAcesso };
+      guardarMeu({ id: r.id, codigo: r.codigoAcesso, titulo: corpo.titulo });
+      $('ok-id').textContent = `#${r.id}`;
+      $('ok-codigo').textContent = r.codigoAcesso;
+      $('painel-form').hidden = true;
+      $('painel-sucesso').hidden = false;
+      desenharMeus();
+    } catch (err) {
+      $('erro-abrir').textContent = err.message;
+    } finally {
+      $('btn-abrir').disabled = false;
+    }
+  });
+
+  $('btn-copiar').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(ultimoCriado.codigo);
+      aviso('Código copiado!');
+    } catch {
+      aviso('Não consegui copiar. Anote o código manualmente.', true);
+    }
+  });
+  $('btn-acompanhar').addEventListener('click', () => abrirChamado(ultimoCriado.id, ultimoCriado.codigo));
+  $('btn-novo').addEventListener('click', () => {
+    $('form-abrir').reset();
+    $('prioridade').value = 'MEDIA';
+    $('painel-sucesso').hidden = true;
+    $('painel-form').hidden = false;
+  });
+
+  // ---------- Acompanhar ----------
+  $('form-acompanhar').addEventListener('submit', (e) => {
+    e.preventDefault();
+    $('erro-buscar').textContent = '';
+    const id = $('busca-id').value.replace(/\D/g, '');
+    const codigo = $('busca-codigo').value.trim();
+    if (!id || !codigo) {
+      $('erro-buscar').textContent = 'Informe o protocolo e o código de acesso.';
+      return;
+    }
+    abrirChamado(Number(id), codigo, true);
+  });
+
+  async function abrirChamado(id, codigo, veioDoFormulario = false) {
+    try {
+      const chamado = await api(`/api/chamados/${id}`, { headers: { 'X-Codigo-Acesso': codigo } });
+      atual = { id, codigo };
+      ultimoChat = '';
+      guardarMeu({ id, codigo, titulo: chamado.titulo });
+      mostrarChamado(chamado, true);
+      $('view-inicio').hidden = true;
+      $('view-chamado').hidden = false;
+      window.scrollTo({ top: 0 });
+      clearInterval(temporizador);
+      temporizador = setInterval(atualizar, 5000);
+    } catch (err) {
+      if (veioDoFormulario) $('erro-buscar').textContent = err.message;
+      else aviso(err.message, true);
+    }
+  }
+
+  function mostrarChamado(c, primeira = false) {
+    $('c-protocolo').textContent = `Protocolo #${c.id}`;
+    $('c-titulo').textContent = c.titulo;
+    const badges = $('c-badges');
+    badges.textContent = '';
+    badges.append(badgeStatus(c.status), badgePrioridade(c.prioridade));
+    $('c-criado').textContent = formatarData(c.criadoEm);
+    $('c-atualizado').textContent = formatarData(c.atualizadoEm);
+    $('c-atendente').textContent = c.atendente ? `Atendido por ${c.atendente}` : 'Aguardando um atendente';
+    $('c-desc').textContent = c.descricao;
+
+    const assinatura = assinaturaChat(c.mensagens);
+    if (assinatura !== ultimoChat) {
+      desenharChat($('chat'), c.mensagens, 'USUARIO', primeira);
+      ultimoChat = assinatura;
+    }
+    const fechado = c.status === 'FECHADO';
+    $('form-msg').hidden = fechado;
+    $('aviso-fechado').hidden = !fechado;
+  }
+
+  async function atualizar() {
+    if (!atual || document.hidden) return;
+    try {
+      const c = await api(`/api/chamados/${atual.id}`, { headers: { 'X-Codigo-Acesso': atual.codigo } });
+      mostrarChamado(c);
+    } catch { /* tenta de novo no próximo ciclo */ }
+  }
+
+  // ---------- Chat ----------
+  $('form-msg').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const texto = $('msg-texto').value.trim();
+    if (!texto || !atual) return;
+    $('btn-enviar').disabled = true;
+    try {
+      await api(`/api/chamados/${atual.id}/mensagens`, {
+        method: 'POST',
+        headers: { 'X-Codigo-Acesso': atual.codigo },
+        body: { texto }
+      });
+      $('msg-texto').value = '';
+      const c = await api(`/api/chamados/${atual.id}`, { headers: { 'X-Codigo-Acesso': atual.codigo } });
+      ultimoChat = '';
+      mostrarChamado(c, true);
+    } catch (err) {
+      aviso(err.message, true);
+    } finally {
+      $('btn-enviar').disabled = false;
+      $('msg-texto').focus();
+    }
+  });
+  enviarComEnter($('msg-texto'), $('form-msg'));
+
+  $('btn-voltar').addEventListener('click', () => {
+    clearInterval(temporizador);
+    atual = null;
+    $('view-chamado').hidden = true;
+    $('view-inicio').hidden = false;
+  });
+
+  desenharMeus();
+</script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Helpdesk · Suporte</title>
+<link rel="stylesheet" href="/css/estilo.css">
+<style>
+  /* ---------- Login ---------- */
+  .login-wrap { min-height: calc(100vh - 62px); display: grid; place-items: center; padding: 24px 20px; }
+  .login-card { width: 100%; max-width: 400px; }
+  .login-card h2 { font-size: 1.3rem; }
+
+  /* ---------- Painel ---------- */
+  main.app { padding: 22px 0 48px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .stat b { display: block; font-size: 1.7rem; letter-spacing: -.02em; line-height: 1.2; }
+  .stat span { color: var(--muted); font-size: .84rem; }
+  .stat.alerta b { color: var(--p-critica); }
+
+  .app-grid { display: grid; grid-template-columns: 400px 1fr; gap: 20px; align-items: start; }
+
+  .fila { padding: 18px; }
+  .fila h2 { font-size: 1.05rem; margin-bottom: 12px; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 5px 11px; border-radius: 999px; font: inherit; font-size: .8rem; cursor: pointer;
+  }
+  .chip.ativo { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .busca-linha { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 12px; }
+  .busca-linha select { width: auto; font-size: .85rem; padding: 8px 10px; }
+
+  .lista { display: flex; flex-direction: column; gap: 8px; max-height: 66vh; overflow-y: auto; padding-right: 2px; }
+  .item {
+    text-align: left; font: inherit; color: var(--text); width: 100%;
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--p-media);
+    border-radius: 10px; padding: 11px 13px; cursor: pointer;
+  }
+  .item:hover { background: var(--surface-2); }
+  .item.ativo { border-color: var(--brand); background: var(--brand-soft); }
+  .item.BAIXA { border-left-color: var(--p-baixa); }
+  .item.MEDIA { border-left-color: var(--p-media); }
+  .item.ALTA { border-left-color: var(--p-alta); }
+  .item.CRITICA { border-left-color: var(--p-critica); }
+  .item-titulo { font-weight: 600; font-size: .93rem; margin: 0 0 2px; word-break: break-word; }
+  .item-sub { font-size: .78rem; color: var(--muted); margin-bottom: 7px; }
+  .item-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .item-data { margin-left: auto; font-size: .72rem; color: var(--muted); }
+  .lista-vazia { text-align: center; color: var(--muted); padding: 28px 8px; font-size: .9rem; }
+
+  .detalhe { min-height: 320px; }
+  .detalhe-vazio { text-align: center; color: var(--muted); padding: 70px 10px; }
+  .cab { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .cab h2 { font-size: 1.25rem; margin-top: 2px; word-break: break-word; }
+  .cab .badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .info { margin: 16px 0; display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 6px 14px; font-size: .88rem; }
+  .info dt { color: var(--muted); }
+  .info dd { margin: 0; font-weight: 500; word-break: break-word; }
+  .desc-titulo { font-size: .8rem; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
+  .desc {
+    margin: 0 0 16px; white-space: pre-wrap; word-break: break-word;
+    padding: 12px 14px; background: var(--surface-2); border-radius: 10px; font-size: .93rem;
+  }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .acoes label { font-size: .8rem; font-weight: 600; color: var(--muted); }
+  .acoes select { width: auto; padding: 7px 10px; }
+  .chat-titulo { font-size: .95rem; margin: 0 0 8px; }
+
+  @media (max-width: 960px) {
+    .app-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .lista { max-height: 340px; }
+    .info { grid-template-columns: auto 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container">
+    <a class="brand" href="/suporte">
+      <span class="brand-logo">?</span>
+      <span>Helpdesk <small>· Suporte</small></span>
+    </a>
+    <div class="topbar-right" id="topo-usuario" hidden>
+      <span>Olá, <b id="nome-usuario"></b></span>
+      <button class="btn btn-ghost btn-sm" id="btn-sair" type="button">Sair</button>
+    </div>
+    <div class="topbar-right" id="topo-link"><a href="/" class="muted">Página do usuário</a></div>
+  </div>
+</header>
+
+<!-- ===== Login ===== -->
+<div class="login-wrap" id="view-login" hidden>
+  <form class="card login-card" id="form-login" novalidate>
+    <h2>Área do suporte</h2>
+    <p class="sub">Entre para atender os chamados.</p>
+    <div class="field">
+      <label for="login-usuario">Usuário</label>
+      <input id="login-usuario" autocomplete="username" autocapitalize="none" autofocus>
+    </div>
+    <div class="field">
+      <label for="login-senha">Senha</label>
+      <input id="login-senha" type="password" autocomplete="current-password">
+    </div>
+    <div class="erro-form" id="erro-login" role="alert"></div>
+    <button class="btn btn-primary btn-block" type="submit" id="btn-entrar" style="margin-top:6px">Entrar</button>
+  </form>
+</div>
+
+<!-- ===== Painel ===== -->
+<main class="container app" id="view-app" hidden>
+
+  <section class="stats" aria-label="Resumo">
+    <div class="stat"><b id="s-abertos">0</b><span>Abertos (na fila)</span></div>
+    <div class="stat"><b id="s-andamento">0</b><span>Em andamento</span></div>
+    <div class="stat alerta"><b id="s-criticos">0</b><span>Críticos pendentes</span></div>
+    <div class="stat"><b id="s-resolvidos">0</b><span>Resolvidos / fechados</span></div>
+  </section>
+
+  <div class="app-grid">
+    <section class="card fila">
+      <h2>Fila de chamados</h2>
+      <div class="filtros" id="filtros">
+        <button class="chip ativo" data-status="" type="button">Todos</button>
+        <button class="chip" data-status="ABERTO" type="button">Abertos</button>
+        <button class="chip" data-status="EM_ANDAMENTO" type="button">Em andamento</button>
+        <button class="chip" data-status="RESOLVIDO" type="button">Resolvidos</button>
+        <button class="chip" data-status="FECHADO" type="button">Fechados</button>
+      </div>
+      <div class="busca-linha">
+        <input id="busca" type="search" placeholder="Buscar por assunto ou nome" aria-label="Buscar">
+        <select id="filtro-prioridade" aria-label="Filtrar por prioridade">
+          <option value="">Toda urgência</option>
+          <option value="CRITICA">Crítica</option>
+          <option value="ALTA">Alta</option>
+          <option value="MEDIA">Média</option>
+          <option value="BAIXA">Baixa</option>
+        </select>
+      </div>
+      <div class="lista" id="lista"></div>
+    </section>
+
+    <section class="card detalhe" id="detalhe">
+      <div class="detalhe-vazio" id="det-vazio">
+        <b>Selecione um chamado</b><br>
+        <span>Escolha um item da fila para ver os detalhes e conversar com o solicitante.</span>
+      </div>
+
+      <div id="det" hidden>
+        <div class="cab">
+          <div>
+            <span class="muted mono" id="d-protocolo"></span>
+            <h2 id="d-titulo"></h2>
+          </div>
+          <div class="badges" id="d-badges"></div>
+        </div>
+
+        <dl class="info">
+          <dt>Solicitante</dt><dd id="d-nome"></dd>
+          <dt>E-mail</dt><dd id="d-email"></dd>
+          <dt>Aberto em</dt><dd id="d-criado"></dd>
+          <dt>Atualizado</dt><dd id="d-atualizado"></dd>
+          <dt>Atendente</dt><dd id="d-atendente"></dd>
+        </dl>
+
+        <p class="desc-titulo">Descrição do problema</p>
+        <p class="desc" id="d-desc"></p>
+
+        <div class="acoes">
+          <label for="d-status">Status</label>
+          <select id="d-status">
+            <option value="ABERTO">Aberto</option>
+            <option value="EM_ANDAMENTO">Em andamento</option>
+            <option value="RESOLVIDO">Resolvido</option>
+            <option value="FECHADO">Fechado</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="btn-assumir" type="button">Assumir chamado</button>
+        </div>
+
+        <h3 class="chat-titulo">Conversa com o solicitante</h3>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form class="chat-form" id="form-resp">
+          <textarea id="resp-texto" maxlength="2000" rows="1" placeholder="Responder ao solicitante…"></textarea>
+          <button class="btn btn-primary" type="submit" id="btn-responder">Enviar</button>
+        </form>
+        <div class="chat-aviso" id="aviso-fechado" hidden>Este chamado está fechado. Para responder, reabra-o alterando o status.</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="toast" role="status"></div>
+
+<script src="/js/comum.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  let usuario = null;          // { usuario, nome }
+  let chamados = [];           // lista completa da fila
+  let filtro = { status: '', prioridade: '', busca: '' };
+  let selecionadoId = null;
+  let detalhe = null;
+  let ultimoChat = '';
+  let timerLista = null;
+  let timerDetalhe = null;
+
+  // ================= Entrada / saída =================
+  function mostrarLogin(mensagem = '') {
+    clearInterval(timerLista);
+    clearInterval(timerDetalhe);
+    usuario = null;
+    selecionadoId = null;
+    $('view-app').hidden = true;
+    $('topo-usuario').hidden = true;
+    $('topo-link').hidden = false;
+    $('view-login').hidden = false;
+    $('erro-login').textContent = mensagem;
+  }
+
+  async function entrar(dadosUsuario) {
+    usuario = dadosUsuario;
+    $('nome-usuario').textContent = usuario.nome;
+    $('view-login').hidden = true;
+    $('view-app').hidden = false;
+    $('topo-usuario').hidden = false;
+    $('topo-link').hidden = true;
+    await carregarLista();
+    timerLista = setInterval(carregarLista, 10000);
+    timerDetalhe = setInterval(() => { if (selecionadoId) carregarDetalhe(); }, 5000);
+  }
+
+  async function iniciar() {
+    try {
+      entrar(await api('/api/auth/me'));
+    } catch {
+      mostrarLogin();
+    }
+  }
+
+  $('form-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('erro-login').textContent = '';
+    const corpo = { usuario: $('login-usuario').value.trim(), senha: $('login-senha').value };
+    if (!corpo.usuario || !corpo.senha) {
+      $('erro-login').textContent = 'Informe usuário e senha.';
+      return;
+    }
+    $('btn-entrar').disabled = true;
+    try {
+      const dados = await api('/api/auth/login', { method: 'POST', body: corpo });
+      $('login-senha').value = '';
+      entrar(dados);
+    } catch (err) {
+      $('erro-login').textContent = err.message;
+    } finally {
+      $('btn-entrar').disabled = false;
+    }
+  });
+
+  $('btn-sair').addEventListener('click', async () => {
+    try { await api('/api/auth/logout', { method: 'POST' }); } catch { /* sai mesmo assim */ }
+    mostrarLogin();
+  });
+
+  /** Se a sessão expirar (401), volta para o login. */
+  function tratarErro(err) {
+    if (err.status === 401) {
+      mostrarLogin('Sua sessão expirou. Entre novamente.');
+    } else {
+      aviso(err.message, true);
+    }
+  }
+
+  // ================= Fila =================
+  async function carregarLista() {
+    if (document.hidden && chamados.length) return;
+    try {
+      chamados = await api('/api/suporte/chamados');
+      desenharResumo();
+      desenharLista();
+    } catch (err) {
+      tratarErro(err);
+    }
+  }
+
+  function desenharResumo() {
+    const pendente = (c) => c.status === 'ABERTO' || c.status === 'EM_ANDAMENTO';
+    $('s-abertos').textContent = chamados.filter((c) => c.status === 'ABERTO').length;
+    $('s-andamento').textContent = chamados.filter((c) => c.status === 'EM_ANDAMENTO').length;
+    $('s-criticos').textContent = chamados.filter((c) => c.prioridade === 'CRITICA' && pendente(c)).length;
+    $('s-resolvidos').textContent = chamados.filter((c) => c.status === 'RESOLVIDO' || c.status === 'FECHADO').length;
+  }
+
+  function desenharLista() {
+    const termo = filtro.busca.toLowerCase();
+    const visiveis = chamados
+      .filter((c) => !filtro.status || c.status === filtro.status)
+      .filter((c) => !filtro.prioridade || c.prioridade === filtro.prioridade)
+      .filter((c) => !termo || c.titulo.toLowerCase().includes(termo) || c.nomeSolicitante.toLowerCase().includes(termo));
+
+    const lista = $('lista');
+    lista.textContent = '';
+    if (visiveis.length === 0) {
+      lista.append(el('div', { class: 'lista-vazia',
+        text: chamados.length === 0 ? 'Nenhum chamado por enquanto.' : 'Nenhum chamado com esses filtros.' }));
+      return;
+    }
+    for (const c of visiveis) {
+      lista.append(
+        el('button', {
+          class: `item ${c.prioridade}` + (c.id === selecionadoId ? ' ativo' : ''),
+          type: 'button',
+          onclick: () => selecionar(c.id)
+        },
+          el('p', { class: 'item-titulo', text: c.titulo }),
+          el('div', { class: 'item-sub', text: `#${c.id} · ${c.nomeSolicitante}` + (c.atendente ? ` · ${c.atendente}` : ' · sem atendente') }),
+          el('div', { class: 'item-badges' },
+            badgePrioridade(c.prioridade),
+            badgeStatus(c.status),
+            el('span', { class: 'item-data', text: formatarData(c.atualizadoEm) }))));
+    }
+  }
+
+  $('filtros').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    document.querySelectorAll('#filtros .chip').forEach((c) => c.classList.remove('ativo'));
+    chip.classList.add('ativo');
+    filtro.status = chip.dataset.status;
+    desenharLista();
+  });
+  $('filtro-prioridade').addEventListener('change', (e) => { filtro.prioridade = e.target.value; desenharLista(); });
+  $('busca').addEventListener('input', (e) => { filtro.busca = e.target.value.trim(); desenharLista(); });
+
+  // ================= Detalhe =================
+  function selecionar(id) {
+    selecionadoId = id;
+    ultimoChat = '';
+    desenharLista();
+    carregarDetalhe(true).then(() => {
+      if (window.matchMedia('(max-width: 960px)').matches) {
+        $('detalhe').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  async function carregarDetalhe(primeira = false) {
+    if (!selecionadoId || (document.hidden && !primeira)) return;
+    try {
+      detalhe = await api(`/api/suporte/chamados/${selecionadoId}`);
+      desenharDetalhe(primeira);
+    } catch (err) {
+      tratarErro(err);
+    }
+  }
+
+  function desenharDetalhe(primeira) {
+    const d = detalhe;
+    $('det-vazio').hidden = true;
+    $('det').hidden = false;
+
+    $('d-protocolo').textContent = `Protocolo #${d.id}`;
+    $('d-titulo').textContent = d.titulo;
+    const badges = $('d-badges');
+    badges.textContent = '';
+    badges.append(badgeStatus(d.status), badgePrioridade(d.prioridade));
+    $('d-nome').textContent = d.nomeSolicitante;
+    $('d-email').textContent = d.emailSolicitante;
+    $('d-criado').textContent = formatarData(d.criadoEm);
+    $('d-atualizado').textContent = formatarData(d.atualizadoEm);
+    $('d-atendente').textContent = d.atendente || 'Ninguém assumiu ainda';
+    $('d-desc').textContent = d.descricao;
+
+    if (document.activeElement !== $('d-status')) $('d-status').value = d.status;
+    const fechado = d.status === 'FECHADO';
+    const souEu = d.atendente === usuario.nome;
+    $('btn-assumir').hidden = souEu;
+    $('btn-assumir').disabled = fechado;
+    $('btn-assumir').textContent = d.atendente ? 'Assumir para mim' : 'Assumir chamado';
+
+    const assinatura = assinaturaChat(d.mensagens);
+    if (assinatura !== ultimoChat) {
+      desenharChat($('chat'), d.mensagens, 'SUPORTE', primeira);
+      ultimoChat = assinatura;
+    }
+    $('form-resp').hidden = fechado;
+    $('aviso-fechado').hidden = !fechado;
+  }
+
+  $('d-status').addEventListener('change', async (e) => {
+    try {
+      detalhe = await api(`/api/suporte/chamados/${selecionadoId}/status`, {
+        method: 'PATCH', body: { status: e.target.value }
+      });
+      aviso('Status atualizado.');
+      desenharDetalhe(false);
+      carregarLista();
+    } catch (err) {
+      tratarErro(err);
+      carregarDetalhe();
+    }
+  });
+
+  $('btn-assumir').addEventListener('click', async () => {
+    try {
+      detalhe = await api(`/api/suporte/chamados/${selecionadoId}/assumir`, { method: 'POST' });
+      aviso('Você assumiu este chamado.');
+      desenharDetalhe(false);
+      carregarLista();
+    } catch (err) {
+      tratarErro(err);
+    }
+  });
+
+  $('form-resp').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const texto = $('resp-texto').value.trim();
+    if (!texto || !selecionadoId) return;
+    $('btn-responder').disabled = true;
+    try {
+      await api(`/api/suporte/chamados/${selecionadoId}/mensagens`, { method: 'POST', body: { texto } });
+      $('resp-texto').value = '';
+      ultimoChat = '';
+      await carregarDetalhe(true);
+      carregarLista();
+    } catch (err) {
+      tratarErro(err);
+    } finally {
+      $('btn-responder').disabled = false;
+      $('resp-texto').focus();
+    }
+  });
+  enviarComEnter($('resp-texto'), $('form-resp'));
+
+  iniciar();
+</script>
+</body>
+</html>

@@ -3,7 +3,12 @@
 Sistema de chamados de suporte com duas áreas separadas, feito em **Java + Spring Boot**:
 
 - **Página do usuário** (`/`): qualquer pessoa abre um chamado sem criar conta, recebe um protocolo e um código de acesso, acompanha o andamento e conversa por chat com o suporte.
+> <img width="1284" height="849" alt="image" src="https://github.com/user-attachments/assets/b7faad94-e575-4fdc-973c-20aacaa121ee" />
+
 - **Área do suporte** (`/suporte`): atendentes entram com login e senha, veem a fila de chamados, assumem atendimentos, mudam o status e respondem no chat. O suporte não cria chamados.
+
+> <img width="1362" height="939" alt="image" src="https://github.com/user-attachments/assets/506cb93f-5428-4da2-abaf-e0bfc63fa20f" />
+
 
 As mensagens do chat ficam salvas no banco, dentro de cada chamado.
 
